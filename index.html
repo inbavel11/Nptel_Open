@@ -1,0 +1,2150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Quiz Master - Random 10 of 144</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --accent: #4f46e5;
+      --accent-light: #6366f1;
+      --accent-dark: #4338ca;
+      --green: #10b981;
+      --green-light: #34d399;
+      --red: #ef4444;
+      --red-light: #f87171;
+      --text: #1e293b;
+      --text-light: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.05);
+      --radius: 16px;
+      --transition: all 0.3s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+      margin: 0;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 900px;
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--accent), var(--green), var(--accent-light));
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    h1 {
+      font-size: 28px;
+      margin: 0;
+      font-weight: 700;
+      background: linear-gradient(90deg, var(--accent), var(--accent-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .score-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .score-circle {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 18px;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+    }
+
+    .progress-container {
+      margin-bottom: 24px;
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-light));
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+
+    .question {
+      margin: 24px 0;
+      padding: 20px;
+      background: #f8fafc;
+      border-radius: 12px;
+      border-left: 4px solid var(--accent);
+    }
+
+    .question-number {
+      font-size: 14px;
+      color: var(--text-light);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .question-text {
+      font-size: 18px;
+      font-weight: 600;
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .opts {
+      display: grid;
+      gap: 12px;
+      margin: 24px 0;
+    }
+
+    .opt {
+      border: 1px solid var(--border);
+      padding: 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      transition: var(--transition);
+      background: white;
+    }
+
+    .opt:hover {
+      border-color: var(--accent-light);
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .opt.selected {
+      border-color: var(--accent);
+      background: rgba(79, 70, 229, 0.05);
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.1);
+    }
+
+    .opt.correct {
+      border-color: var(--green);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .opt.wrong {
+      border-color: var(--red);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .opt.disabled {
+      cursor: default;
+      opacity: 0.9;
+    }
+
+    .opt.disabled:hover {
+      transform: none;
+      box-shadow: none;
+    }
+
+    .opt-label {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      color: var(--text-light);
+      flex-shrink: 0;
+      transition: var(--transition);
+    }
+
+    .opt.selected .opt-label {
+      background: var(--accent);
+      color: white;
+    }
+
+    .opt.correct .opt-label {
+      background: var(--green);
+      color: white;
+    }
+
+    .opt.wrong .opt-label {
+      background: var(--red);
+      color: white;
+    }
+
+    .opt-text {
+      flex: 1;
+      padding-top: 4px;
+    }
+
+    .btn-container {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 15px;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      color: white;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+    }
+
+    .btn.primary:hover {
+      background: var(--accent-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.4);
+    }
+
+    .btn.ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-light);
+    }
+
+    .btn.ghost:hover {
+      background: #f8fafc;
+      border-color: var(--accent-light);
+      color: var(--accent);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-light);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .result-container {
+      margin-top: 24px;
+      padding: 24px;
+      background: #f8fafc;
+      border-radius: 12px;
+      border-left: 4px solid var(--accent);
+    }
+
+    .result-title {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .result-score {
+      font-size: 48px;
+      font-weight: 800;
+      text-align: center;
+      margin: 20px 0;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .review-section {
+      margin-top: 24px;
+    }
+
+    .question-review {
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      background: white;
+    }
+
+    .question-review.correct {
+      border-left: 4px solid var(--green);
+    }
+
+    .question-review.incorrect {
+      border-left: 4px solid var(--red);
+    }
+
+    .review-question {
+      font-weight: 600;
+      margin-bottom: 12px;
+      font-size: 16px;
+    }
+
+    .review-answer {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    .review-answer.correct {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--green);
+    }
+
+    .review-answer.incorrect {
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--red);
+    }
+
+    .checkbox {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 2px solid #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 12px;
+      flex-shrink: 0;
+      transition: var(--transition);
+    }
+
+    .checkbox.checked {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .checkbox.checked::after {
+      content: '✓';
+      color: white;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .checkbox-input {
+      display: none;
+    }
+
+    .timer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--text-light);
+      margin-bottom: 16px;
+    }
+
+    .timer-icon {
+      width: 18px;
+      height: 18px;
+    }
+
+    @media (max-width: 768px) {
+      .card {
+        padding: 24px 20px;
+      }
+      
+      h1 {
+        font-size: 24px;
+      }
+      
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      
+      .score-container {
+        align-self: flex-end;
+      }
+      
+      .btn-container {
+        flex-direction: column;
+      }
+      
+      .btn {
+        width: 100%;
+        justify-content: center;
+      }
+      
+      footer {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="card" id="app">
+    <header>
+      <h1>Quiz Master</h1>
+      <div class="score-container">
+        <div class="score-circle" id="score">0</div>
+        <div class="meta">/ 10</div>
+      </div>
+    </header>
+
+    <div class="progress-container">
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width: 10%"></div>
+      </div>
+    </div>
+
+    <main>
+      <div id="questionArea">
+        <!-- Question content injected here -->
+      </div>
+
+      <div class="btn-container">
+        <button class="btn primary" id="submitBtn">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          Submit Answer
+        </button>
+        <button class="btn ghost" id="nextBtn" disabled>
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+          Next Question
+        </button>
+        <button class="btn ghost" id="restartBtn">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+          New Quiz
+        </button>
+      </div>
+
+      <div id="finalArea" style="display:none"></div>
+    </main>
+
+    <footer>
+      <div>10 random questions from your question bank each run</div>
+      <div>Immediate feedback with visual indicators</div>
+    </footer>
+  </div>
+
+  <script>
+  // --- QUESTIONS: Replace or extend to 144 items. Example set uses the 12 provided; add more as needed. ---
+  const QUESTIONS = [
+  {
+    "q": "What is the purpose of hierarchy in visual design?",
+    "opts": [
+      "To confuse the reader",
+      "To show importance and guide attention",
+      "To repeat elements",
+      "To use more fonts"
+    ],
+    "answer": [1],
+    "multiple": false
+  },
+  {
+    "q": "Which of the following improves user experience in product design?",
+    "opts": [
+      "Complex navigation",
+      "Clear and intuitive interface",
+      "Cluttered layouts",
+      "Decorative overload"
+    ],
+    "answer": [1],
+    "multiple": false
+  },
+  {
+    "q": "Which of the following is most important in early-stage product design for a startup?",
+    "opts": [
+      "Fancy packaging",
+      "Maximum number of features",
+      "User-centric and functional design",
+      "Complex visuals"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "Why should entrepreneurs care about visual hierarchy in design?",
+    "opts": [
+      "It adds more steps to the process",
+      "It makes the product look complex",
+      "It hides key features",
+      "It helps users understand what to focus on first"
+    ],
+    "answer": [3],
+    "multiple": false
+  },
+  {
+    "q": "When prototyping a product in healthcare domain, what should be prioritized first?",
+    "opts": [
+      "Fancy packaging",
+      "A flawless final design",
+      "Core functionality and user testing",
+      "All possible features"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "Why is it important to validate design assumptions through prototyping early on?",
+    "opts": [
+      "To finalize aesthetics first",
+      "To delay user feedback",
+      "To make designs more decorative",
+      "To iterate faster and reduce development risk"
+    ],
+    "answer": [3],
+    "multiple": false
+  },
+  {
+    "q": "What is the primary purpose of evidence-based entrepreneurship?",
+    "opts": [
+      "To create detailed business plans from day one",
+      "To raise funding before testing ideas",
+      "To run experiments that validate core assumptions before scaling",
+      "To finalize a product without customer input"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "What core challenge does the lean startup approach aim to address?",
+    "opts": [
+      "Scaling too quickly before validating ideas",
+      "Designing fancy prototypes first",
+      "Jumping into product development based on assumptions",
+      "All of the above"
+    ],
+    "answer": [3],
+    "multiple": false
+  },
+  {
+    "q": "What is the first step in turning an idea into a successful business?",
+    "opts": [
+      "Hiring a large team",
+      "Launching the product immediately",
+      "Understanding the problem and the customer",
+      "Filing for a patent"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "What is the core reason most startups fail at the idea stage?",
+    "opts": [
+      "No evidence that people need the product",
+      "Not enough advertising",
+      "Lack of a co-founder",
+      "Poor office location"
+    ],
+    "answer": [0],
+    "multiple": false
+  },
+  {
+    "q": "Why is mentorship or hand-holding often essential for early-stage entrepreneurs?",
+    "opts": [
+      "It guarantees instant profits",
+      "It helps deal with self-doubt and navigate challenges",
+      "It eliminates the need for a team",
+      "It replaces product development"
+    ],
+    "answer": [1],
+    "multiple": false
+  },
+  {
+    "q": "Which of the following best represents an entrepreneurial mindset?",
+    "opts": [
+      "Waiting for instructions",
+      "Avoiding feedback",
+      "Turning problems into new opportunities",
+      "Sticking only to safe ideas"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "What can increase the chances of success in a startup journey?",
+    "opts": [
+      "Ignoring customer needs",
+      "Learning continuously and adapting through experience",
+      "Focusing only on international markets",
+      "Refusing to change your original idea"
+    ],
+    "answer": [1],
+    "multiple": false
+  },
+  {
+    "q": "Why is starting small often a smart approach for entrepreneurs?",
+    "opts": [
+      "It limits business growth permanently",
+      "It avoids competition entirely",
+      "It guarantees instant profits",
+      "It allows testing, learning, and adapting before scaling"
+    ],
+    "answer": [3],
+    "multiple": false
+  },
+  {
+    "q": "What does a strong support system or mentorship provide to early-stage founders?",
+    "opts": [
+      "More investors",
+      "Protection from market competition",
+      "Confidence, guidance, and clarity during uncertain times",
+      "A shortcut to success"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "What makes a business idea truly impactful?",
+    "opts": [
+      "Its relevance to real-world needs and user problems",
+      "Its ability to entertain",
+      "Its popularity on social media",
+      "Its complex branding"
+    ],
+    "answer": [0],
+    "multiple": false
+  },
+  {
+    "q": "Why is developing an entrepreneurial mindset valuable, even beyond business?",
+    "opts": [
+      "It ensures high exam scores",
+      "It limits career options",
+      "It encourages fear and hesitation",
+      "It builds confidence, action, and adaptability"
+    ],
+    "answer": [3],
+    "multiple": false
+  },
+  {
+    "q": "Which of the following is a clear indicator that a startup is ready to scale?",
+    "opts": [
+      "The team has created a product prototype but hasn’t validated it yet",
+      "The startup is adding features based on internal brainstorming sessions",
+      "The company has validated product-market fit and is now growing revenue and users consistently through repeatable processes",
+      "The founders have secured initial seed funding and hired a designer"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "According to the customer discovery process, what should founders avoid during early conversations?",
+    "opts": [
+      "Active listening",
+      "Pitching the product or giving demos",
+      "Asking open-ended questions",
+      "Documenting conversations"
+    ],
+    "answer": [1],
+    "multiple": false
+  },
+  {
+    "q": "Why is it not advisable to develop a feature just because a few users request it?",
+    "opts": [
+      "It might cost too much",
+      "It could reduce customer retention",
+      "It may not reflect the broader market need",
+      "It contradicts the founder's visions"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+      {
+    "q": "What is the main goal of early customer conversations?",
+    "opts": [
+      "To sell the product",
+      "To understand customer problems",
+      "To show the product demo",
+      "To collect contacts"
+    ],
+    "answer": [1],
+    "multiple": false
+  },
+  {
+    "q": "What mindset helps you learn in a startup journey?",
+    "opts": [
+      "Avoiding failure",
+      "Sticking to your first idea",
+      "Being open to rejection and feedback",
+      "Focusing only on profits"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "What is the problem of only talking to familiar people during research?",
+    "opts": [
+      "They may tell you what you want to hear, not what’s true",
+      "They might use your product for free",
+      "They won’t understand your idea",
+      "They will talk too much"
+    ],
+    "answer": [0],
+    "multiple": false
+  },
+  {
+    "q": "Which approach best ensures the discovery of unmet customer needs?",
+    "opts": [
+      "Conducting detailed competitor analysis",
+      "Refining the product pitch",
+      "Facilitating open-ended conversations with diverse potential users",
+      "Sending out pre-launch marketing material"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "What mindset shift is central to applying Lean Startup methodology effectively?",
+    "opts": [
+      "Prioritizing rapid product scaling",
+      "Embracing learning over confirmation of assumptions",
+      "Minimizing customer contact to avoid distractions",
+      "Focusing on internal deadlines and roadmap alignment"
+    ],
+    "answer": [1],
+    "multiple": false
+  },
+  {
+    "q": "Why should you avoid leading questions in customer interviews?",
+    "opts": [
+      "They make the interview longer",
+      "They can influence the customer’s answers",
+      "They save time",
+      "They increase product interest"
+    ],
+    "answer": [1],
+    "multiple": false
+  },
+  {
+    "q": "What is one key benefit of building a diverse team?",
+    "opts": [
+      "Everyone will have the same opinion",
+      "It brings a variety of perspectives and problem-solving styles",
+      "It helps avoid conflict",
+      "It speeds up decision-making"
+    ],
+    "answer": [1],
+    "multiple": false
+  },
+  {
+    "q": "What’s an example of good team communication?",
+    "opts": [
+      "Only talking to team members you like",
+      "Giving clear updates and listening to others",
+      "Avoiding feedback",
+      "To explain the solution in technical detail"
+    ],
+    "answer": [1],
+    "multiple": false
+  },
+  {
+    "q": "What is the primary purpose of a problem statement in product development?",
+    "opts": [
+      "To describe the company’s vision",
+      "To clearly define the user’s unmet need",
+      "To list the team’s goals",
+      "Keeping opinions to yourself"
+    ],
+    "answer": [1],
+    "multiple": false
+  },
+  {
+    "q": "What should a problem statement avoid?",
+    "opts": [
+      "Describing the user’s experience",
+      "Suggesting a solution upfront",
+      "Highlighting user pain points",
+      "Using clear and concise language"
+    ],
+    "answer": [1],
+    "multiple": false
+  },
+  {
+    "q": "Which of the following is a key principle of the Lean Startup methodology?",
+    "opts": [
+      "Build a complete product before testing",
+      "Secure funding before market validation",
+      "Validate hypotheses through customer feedback",
+      "Focus only on marketing and branding"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "What is a Minimum Viable Product (MVP)?",
+    "opts": [
+      "A fully finished product with all features",
+      "The cheapest version of a product",
+      "A product that wins awards",
+      "A product with just enough features to gather validated learning from customers"
+    ],
+    "answer": [3],
+    "multiple": false
+  },
+  {
+    "q": "Why is team formation considered critical in early-stage startups?",
+    "opts": [
+      "Teams attract more social media followers",
+      "Teams reduce the need for funding",
+      "A good team can pivot and execute better than an individual",
+      "Teams always agree on all decisions"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "What is the main objective of conducting user research in product development?",
+    "opts": [
+      "To finalize the product design",
+      "To identify investor opportunities",
+      "To understand user needs, behaviors, and pain points",
+      "To prepare marketing slogans"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "What is the purpose of creating user personas?",
+    "opts": [
+      "To tailor the product features and pitch to specific user types",
+      "To guess what the market might want",
+      "To define color palettes and branding",
+      "To replace the need for interviews"
+    ],
+    "answer": [0],
+    "multiple": false
+  },
+  {
+    "q": "What is the key reason for startup failure in early stages?",
+    "opts": [
+      "Lack of initial funding",
+      "Poor website design",
+      "Building a product without understanding the customer need",
+      "Hiring too many employees"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "Which of the following is not typically a channel to reach rural users?",
+    "opts": [
+      "Local exhibitions",
+      "High-end e-commerce platforms",
+      "Government-run service centers",
+      "Community organizations and NGOs"
+    ],
+    "answer": [1],
+    "multiple": false
+  },
+  {
+    "q": "What is the best way to validate if people will pay for your product?",
+    "opts": [
+      "Ask them if they like the idea",
+      "Offer a free trial",
+      "Demonstrate the product",
+      "Observe their buying behavior or willingness to pre-order"
+    ],
+    "answer": [3],
+    "multiple": false
+  },
+  {
+    "q": "What is the primary objective of the Design Thinking process?",
+    "opts": [
+      "Increasing manufacturing efficiency",
+      "Reducing product cost",
+      "Solving complex problems through human-centered design",
+      "Maximizing profit margins"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "The term “Go-To-Market Strategy” refers to:",
+    "opts": [
+      "A pricing strategy",
+      "A plan to launch a product and reach target customers",
+      "A supply chain setup",
+      "A tool for monitoring employee performance"
+    ],
+    "answer": [1],
+    "multiple": false
+  },
+      {
+    "q": "What does “pivoting” refer to in a business context?",
+    "opts": [
+      "Hiring more employees",
+      "Launching an IPO",
+      "Changing business model based on changing needs",
+      "Shifting offices"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "Why is collaboration emphasized in entrepreneurial journeys?",
+    "opts": [
+      "To reduce costs",
+      "To avoid competition",
+      "Because success depends on networks and support systems",
+      "To share patents easily"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "What is a key characteristic of entrepreneurship?",
+    "opts": [
+      "Creating value through innovation and new ideas",
+      "Avoiding risks at all costs",
+      "Following established routines",
+      "Relying solely on academic knowledge"
+    ],
+    "answer": [0],
+    "multiple": false
+  },
+  {
+    "q": "Why is collaboration important in the innovation process?",
+    "opts": [
+      "It reduces the need for market research",
+      "It helps avoid competition",
+      "It guarantees immediate success",
+      "It combines diverse expertise and perspectives to solve problems"
+    ],
+    "answer": [3],
+    "multiple": false
+  },
+  {
+    "q": "Which mindset is most helpful for innovators and entrepreneurs?",
+    "opts": [
+      "Fixed and cautious",
+      "Adaptive and solution-focused",
+      "Process-oriented only",
+      "Passive and observant"
+    ],
+    "answer": [1],
+    "multiple": false
+  },
+  {
+    "q": "What is the purpose of a 'proof of concept' in healthcare product development?",
+    "opts": [
+      "To patent the idea immediately",
+      "To visualize market size",
+      "To demonstrate feasibility before full-scale development",
+      "To replace clinical trials"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "What does the abbreviation 'TRL' stand for in the context of product development and innovation?",
+    "opts": [
+      "Technical Research Lab",
+      "Technology Resource List",
+      "Technology Readiness Level",
+      "Test and Release License"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "What is one key challenge faced by healthcare entrepreneurs in bringing products to market?",
+    "opts": [
+      "Too many government incentives",
+      "Navigating regulations and clinical validation",
+      "Lack of interest in healthcare careers",
+      "Excessive availability of high-end technology"
+    ],
+    "answer": [1],
+    "multiple": false
+  },
+  {
+    "q": "In healthcare innovation, what is a significant factor that attracts investors to a startup?",
+    "opts": [
+      "High social media following",
+      "A celebrity endorsement",
+      "A scalable product that addresses a large unmet clinical need",
+      "Low-cost products with no proof of concept"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "What is a key benefit of interdisciplinary collaboration in healthcare innovation?",
+    "opts": [
+      "Combining clinical insight with technical expertise for better solutions",
+      "Delaying product development",
+      "Reducing team size",
+      "Avoiding compliance requirements"
+    ],
+    "answer": [0],
+    "multiple": false
+  },
+  {
+    "q": "Which principle is most closely associated with the Lean Startup methodology?",
+    "opts": [
+      "Build-Measure-Learn",
+      "Market segmentation",
+      "Five Forces Analysis",
+      "Balanced Scorecard"
+    ],
+    "answer": [0],
+    "multiple": false
+  },
+  {
+    "q": "What is the primary objective of the Build-Measure-Learn feedback loop in the Lean Startup approach?",
+    "opts": [
+      "To analyze competitors",
+      "To validate hypotheses quickly",
+      "To optimize sales funnels",
+      "To develop long-term strategy"
+    ],
+    "answer": [1],
+    "multiple": false
+  },
+  {
+    "q": "Which method is best suited for identifying the root cause of a recurring problem in a team’s workflow?",
+    "opts": [
+      "MoSCoW Prioritization",
+      "5 Whys Technique",
+      "SWOT Analysis",
+      "Storyboarding"
+    ],
+    "answer": [1],
+    "multiple": false
+  },
+  {
+    "q": "Which of the following is a key feature of a Minimum Viable Product (MVP)?",
+    "opts": [
+      "Fully tested and stable",
+      "Includes all planned features",
+      "Focused on market dominance",
+      "Provides just enough value for early feedback"
+    ],
+    "answer": [3],
+    "multiple": false
+  },
+  {
+    "q": "Which principle best supports iterative improvement during product development?",
+    "opts": [
+      "Kaizen",
+      "Just-In-Time Inventory",
+      "Continuous Integration",
+      "Rapid Prototyping"
+    ],
+    "answer": [0],
+    "multiple": false
+  },
+  {
+    "q": "The primary function of a user persona in product design is to:",
+    "opts": [
+      "Evaluate technical feasibility",
+      "Guide recruitment strategy",
+      "Represent a fictional average user",
+      "Illustrate key user behaviors and needs"
+    ],
+    "answer": [3],
+    "multiple": false
+  },
+  {
+    "q": "Which framework helps evaluate the desirability, feasibility, and viability of an idea?",
+    "opts": [
+      "McKinsey 7S",
+      "Three Horizons",
+      "Innovation Sweet Spot",
+      "SCAMPER"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "What is the main benefit of using structured problem statements in solution design?",
+    "opts": [
+      "They minimize team participation",
+      "They enable solution-first thinking",
+      "They reduce the need for testing",
+      "They clarify assumptions and constraints"
+    ],
+    "answer": [3],
+    "multiple": false
+  },
+  {
+    "q": "What is the main advantage of using a hypothesis-driven approach in early-stage product testing?",
+    "opts": [
+      "Allows for faster iterations based on learning",
+      "Reduces stakeholder involvement",
+      "Encourages fixed planning",
+      "Focuses solely on revenue growth"
+    ],
+    "answer": [0],
+    "multiple": false
+  },
+  {
+    "q": "When forming a cross-functional team, what is a common barrier to its effectiveness?",
+    "opts": [
+      "Diverse viewpoints",
+      "Transparent communication",
+      "Undefined roles and goals",
+      "Agile methodology usage"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "What is a key benefit of using OKRs (Objectives and Key Results) in team goal-setting?",
+    "opts": [
+      "Increases bureaucracy",
+      "Encourages vague objectives",
+      "Promotes alignment and focus",
+      "Eliminates feedback loops"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "Which stage of the Design Thinking process focuses on generating many possible solutions?",
+    "opts": [
+      "Define",
+      "Prototype",
+      "Ideate",
+      "Empathize"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "What makes a problem statement user-centered?",
+    "opts": [
+      "It frames the problem from the user's perspective",
+      "It includes technical requirements",
+      "It highlights business constraints",
+      "It uses internal stakeholder input"
+    ],
+    "answer": [0],
+    "multiple": false
+  },
+  {
+    "q": "Which technique encourages visual collaboration during brainstorming sessions?",
+    "opts": [
+      "Pair programming",
+      "Kanban board",
+      "Gantt chart",
+      "Mind mapping"
+    ],
+    "answer": [3],
+    "multiple": false
+  },
+  {
+    "q": "Which activity best supports evidence-based innovation?",
+    "opts": [
+      "Guessing customer needs",
+      "Skipping user testing",
+      "Running experiments with measurable outcomes",
+      "Copying competitor features"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "Which of the following is NOT a component of the business model canvas?",
+    "opts": [
+      "Financial Statements",
+      "Customer Segments",
+      "Value Proposition",
+      "Channels"
+    ],
+    "answer": [0],
+    "multiple": false
+  },
+  {
+    "q": "In a healthcare startup, what is one effective way to overcome low entry barriers in a simple product category?",
+    "opts": [
+      "Reduce the product cost significantly",
+      "Patent only the hardware design",
+      "Transition to a service or platform-based model",
+      "Avoid market research to stay agile"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "How does the Business Model Canvas help startups?",
+    "opts": [
+      "By listing all government regulations to comply with",
+      "By providing a detailed business plan document",
+      "By mapping key aspects of a venture to evaluate and innovate business strategy",
+      "By estimating employee salaries and capital expenditure"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "How can a healthcare innovation achieve both social impact and commercial viability?",
+    "opts": [
+      "By giving the product away for free",
+      "By focusing only on international markets",
+      "By avoiding user feedback cycles",
+      "By combining inclusivity, affordability, and scalable technology"
+    ],
+    "answer": [3],
+    "multiple": false
+  },
+  {
+    "q": "Why is clinical validation critical for a healthcare product or device?",
+    "opts": [
+      "It improves the user interface",
+      "It ensures compliance with medical and ethical standards before market adoption",
+      "It allows the product to be patented",
+      "It simplifies the supply chain"
+    ],
+    "answer": [1],
+    "multiple": false
+  },
+      {
+    "q": "What is the primary role of a business incubator?",
+    "opts": [
+      "To invest in public infrastructure",
+      "To offer short-term loans to small businesses",
+      "To support early-stage startups with resources and guidance",
+      "To regulate industry standards"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "At what stage is a startup usually accepted into an incubation program?",
+    "opts": [
+      "After launching a successful IPO",
+      "At the early ideation or prototype phase",
+      "Once it has international branches",
+      "After completing 10 years in business"
+    ],
+    "answer": [1],
+    "multiple": false
+  },
+  {
+    "q": "Which of the following is typically not a service offered by startup incubators?",
+    "opts": [
+      "Mentorship and advisory support",
+      "Free legal and IP services",
+      "Paid advertising for retail brands",
+      "Access to shared workspaces and labs"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "Which of the following best describes a startup at the 'pre-incubation' stage?",
+    "opts": [
+      "Exploring and refining early-stage ideas",
+      "Actively exporting products to global markets",
+      "Preparing for acquisition by a larger firm",
+      "Scaling operations across multiple cities"
+    ],
+    "answer": [0],
+    "multiple": false
+  },
+  {
+    "q": "Seed funding is typically used for which of the following purposes?",
+    "opts": [
+      "Buying out competitors",
+      "Expanding to international markets",
+      "Developing the initial version of a product",
+      "Preparing for an IPO"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "Which of these statements is most accurate about intellectual property (IP) in startups?",
+    "opts": [
+      "IP is irrelevant unless a company is listed on the stock exchange",
+      "Securing IP helps protect unique innovations and business advantage",
+      "Startups should avoid filing patents to save money",
+      "IP is only useful in agriculture-based businesses"
+    ],
+    "answer": [1],
+    "multiple": false
+  },
+  {
+    "q": "Which of the following components is not part of the Lean Business Model Canvas?",
+    "opts": [
+      "Revenue Streams",
+      "Customer Relationships",
+      "Key Metrics",
+      "Environmental Impact"
+    ],
+    "answer": [3],
+    "multiple": false
+  },
+  {
+    "q": "In the Lean Business Model Canvas, what does the 'Problem' block help identify?",
+    "opts": [
+      "The founder's personal goals",
+      "Customer pain points that the solution addresses",
+      "Office space constraints",
+      "Production issues in the factory"
+    ],
+    "answer": [1],
+    "multiple": false
+  },
+  {
+    "q": "Which of the following is a key advantage of the lean startup approach?",
+    "opts": [
+      "Avoiding customer interaction until product completion",
+      "High fixed overhead from the beginning",
+      "Iterative development based on real-world data",
+      "Spending heavily on branding before launch"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "What is the main purpose of a pitch deck?",
+    "opts": [
+      "To communicate a startup idea to potential investors or stakeholders",
+      "To compare competitors",
+      "To train new employees",
+      "To track day-to-day operations"
+    ],
+    "answer": [0],
+    "multiple": false
+  },
+  {
+    "q": "What does 'incubation' typically refer to in the startup ecosystem?",
+    "opts": [
+      "Hiring consultants to run the business",
+      "Selling ideas to investors",
+      "Providing structured support to early-stage startups",
+      "Testing drugs in a laboratory"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "What is a key advantage of clinical immersion in healthcare innovation programs?",
+    "opts": [
+      "It helps reduce manufacturing costs",
+      "It allows direct observation of real healthcare needs",
+      "It improves hospital administration efficiency",
+      "It focuses only on marketing strategies"
+    ],
+    "answer": [1],
+    "multiple": false
+  },
+  {
+    "q": "Which of the following is typically NOT included in an early-stage startup support program?",
+    "opts": [
+      "Business mentoring",
+      "Legal compliance and IP support",
+      "Guaranteed sales and revenue",
+      "Prototyping facilities"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "What is the primary goal of interdisciplinary teams in healthcare innovation?",
+    "opts": [
+      "To reduce the number of team members",
+      "To focus only on engineering solutions",
+      "To bring diverse expertise to solve complex problems",
+      "To minimize the cost of product packaging"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "Why is a filtering and ranking process used after identifying clinical needs?",
+    "opts": [
+      "To assign the problems to doctors",
+      "To reduce the number of fellowship applications",
+      "To eliminate costly medical equipment",
+      "To prioritize problems based on impact, feasibility, and market potential"
+    ],
+    "answer": [3],
+    "multiple": false
+  },
+  {
+    "q": "In healthcare innovation, an 'unmet clinical need' is best described as:",
+    "opts": [
+      "A disease with no known treatment",
+      "A process in a hospital that is highly efficient",
+      "A problem in clinical practice lacking effective solutions",
+      "A government policy awaiting approval"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "Which of the following is an example of a design thinking principle?",
+    "opts": [
+      "Empathize with users to understand their needs",
+      "Focus on building the cheapest product",
+      "Start with a business plan",
+      "Avoid customer feedback during development"
+    ],
+    "answer": [0],
+    "multiple": false
+  },
+  {
+    "q": "In a healthcare startup, regulatory compliance is necessary to:",
+    "opts": [
+      "Save money on raw materials",
+      "Meet health and safety standards before product launch",
+      "Increase marketing reach",
+      "Avoid customer feedback"
+    ],
+    "answer": [1],
+    "multiple": false
+  },
+  {
+    "q": "Which of the following is an example of a digital innovation?",
+    "opts": [
+      "Solar-powered stove",
+      "Mobile payment app",
+      "Water purification tablets",
+      "Handcrafted furniture"
+    ],
+    "answer": [1],
+    "multiple": false
+  },
+  {
+    "q": "In business, what does B2B stand for?",
+    "opts": [
+      "Back to Base",
+      "Budget to Billing",
+      "Buy to Buy",
+      "Business to Business"
+    ],
+    "answer": [3],
+    "multiple": false
+  },
+  {
+    "q": "Which of the following is most essential for entrepreneurial success?",
+    "opts": [
+      "A large amount of money",
+      "A strong educational background",
+      "The ability to identify and act on opportunities",
+      "Working alone"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "What attitude is common among successful innovators?",
+    "opts": [
+      "Willingness to experiment and take risks",
+      "Following traditional methods blindly",
+      "Fear of failure",
+      "Waiting for perfect conditions"
+    ],
+    "answer": [0],
+    "multiple": false
+  },
+  {
+    "q": "Which of these is a good example of grassroots innovation?",
+    "opts": [
+      "An expensive AI developed by a large company",
+      "A local solution developed by a farmer for irrigation",
+      "A luxury product made by a brand",
+      "A government policy document"
+    ],
+    "answer": [1],
+    "multiple": false
+  },
+  {
+    "q": "Which of these best supports high-performing team dynamics?",
+    "opts": [
+      "Strict hierarchy",
+      "Blame-focused culture",
+      "Shared goals and mutual trust",
+      "Solo decision-making"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "Which of the following best characterizes divergent thinking?",
+    "opts": [
+      "Logical step-by-step analysis",
+      "Narrowing down options",
+      "Generating multiple possible solutions",
+      "Choosing the best idea immediately"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "The best environment for ideation includes:",
+    "opts": [
+      "High pressure and strict rules",
+      "Structured debate only",
+      "Openness to failure and playful exploration",
+      "Silent individual work only"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "What is the primary purpose of prototyping in product development?",
+    "opts": [
+      "Launch the final product",
+      "Skip market research",
+      "Avoid user interaction",
+      "Validate ideas and test functionality"
+    ],
+    "answer": [3],
+    "multiple": false
+  },
+  {
+    "q": "Why is it important to test a product with users early?",
+    "opts": [
+      "To identify problems before full production",
+      "To increase manufacturing time",
+      "To avoid designing anything",
+      "To delay feedback"
+    ],
+    "answer": [0],
+    "multiple": false
+  },
+  {
+    "q": "In design thinking, why is empathy important during the early phase?",
+    "opts": [
+      "To reduce production cost",
+      "To understand user needs",
+      "To calculate profit margins",
+      "To design advertisements"
+    ],
+    "answer": [1],
+    "multiple": false
+  },
+  {
+    "q": "Which stage typically follows prototyping in product development?",
+    "opts": [
+      "Brainstorming",
+      "Ideation",
+      "Testing and feedback",
+      "Team building"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+      {
+    "q": "What is the primary goal of social entrepreneurship?",
+    "opts": [
+      "Maximizing shareholder profit",
+      "Reducing business risks",
+      "Solving social problems through sustainable business models",
+      "Competing with government programs"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "Why is user research critical in designing products for people with disabilities?",
+    "opts": [
+      "To reduce the product development time",
+      "To understand the real challenges and pain points faced by users",
+      "To increase marketing reach",
+      "To design aesthetically pleasing products"
+    ],
+    "answer": [1],
+    "multiple": false
+  },
+  {
+    "q": "What is one way to validate an idea before building it fully?",
+    "opts": [
+      "Mass production",
+      "User interviews and early feedback",
+      "Building the app quietly and releasing it suddenly",
+      "Hiring a celebrity endorser"
+    ],
+    "answer": [1],
+    "multiple": false
+  },
+  {
+    "q": "What does 'sell before you build' refer to in entrepreneurship?",
+    "opts": [
+      "Selling unfinished products to save cost",
+      "Launching marketing campaigns early",
+      "Testing the market and validating demand before developing the full product",
+      "Hiring sales staff before designers"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "What is a Value Proposition in a business model?",
+    "opts": [
+      "The unique value a product offers to solve a customer’s problem",
+      "The statement of company mission",
+      "The price of the product",
+      "A fundraising strategy"
+    ],
+    "answer": [0],
+    "multiple": false
+  },
+  {
+    "q": "Why is regional language support important in digital inclusion products?",
+    "opts": [
+      "To reduce translation effort",
+      "To standardize software interfaces",
+      "To improve accessibility for users unfamiliar with dominant languages",
+      "To speed up development"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "What is the core principle of human-centered design?",
+    "opts": [
+      "Prioritizing business goals over user needs",
+      "Designing from the perspective of the user’s needs, context, and limitations",
+      "Minimizing user involvement",
+      "Maximizing visual appeal"
+    ],
+    "answer": [1],
+    "multiple": false
+  },
+  {
+    "q": "What is one reason social entrepreneurs often prefer word-of-mouth promotion?",
+    "opts": [
+      "It's the most expensive method",
+      "It builds organic trust and credibility",
+      "It reduces the need for hiring people",
+      "It avoids digital platforms"
+    ],
+    "answer": [1],
+    "multiple": false
+  },
+  {
+    "q": "Which of the following is a key motivator for volunteers in social impact platforms?",
+    "opts": [
+      "Free data packs",
+      "Tax exemptions",
+      "Mandatory college credits",
+      "Recognition and meaningful contribution"
+    ],
+    "answer": [3],
+    "multiple": false
+  },
+  {
+    "q": "How can inclusive design lead to universal adoption?",
+    "opts": [
+      "By ignoring minority needs",
+      "By designing only for premium users",
+      "By creating solutions that work for both differently-abled and general users",
+      "By limiting access to special groups"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "Which of the following best describes the purpose of user interviews in the design thinking process?",
+    "opts": [
+      "To promote the product to users",
+      "To gather real-world insights into user needs and pain points",
+      "To teach users how to use the product",
+      "To determine the pricing strategy"
+    ],
+    "answer": [1],
+    "multiple": false
+  },
+  {
+    "q": "In social entrepreneurship, what is the primary goal?",
+    "opts": [
+      "Maximizing profit for shareholders",
+      "Creating and scaling social impact",
+      "Avoiding market competition",
+      "Following traditional business models"
+    ],
+    "answer": [1],
+    "multiple": false
+  },
+  {
+    "q": "Which of these is an example of inclusive design?",
+    "opts": [
+      "A product with only English instructions",
+      "A feeding tool shaped like a traditional spoon",
+      "A regional language-enabled app for visually impaired users",
+      "A toy only usable with a smartphone"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "What is the value of including storytelling elements in a child's product design?",
+    "opts": [
+      "It improves manufacturing speed",
+      "It appeals to parental guilt",
+      "It guarantees FDA approval",
+      "It enhances emotional engagement and sustained usage"
+    ],
+    "answer": [3],
+    "multiple": false
+  },
+  {
+    "q": "In a Business Model Canvas, which section captures how a company interacts with its customers?",
+    "opts": [
+      "Key Activities",
+      "Customer Segments",
+      "Customer Relationships",
+      "Cost Structure"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "Which approach emphasizes rapid experimentation and validated learning?",
+    "opts": [
+      "Waterfall Method",
+      "Lean Startup",
+      "Six Sigma",
+      "SWOT Analysis"
+    ],
+    "answer": [1],
+    "multiple": false
+  },
+  {
+    "q": "What is typically the first step in the Design Thinking process?",
+    "opts": [
+      "Prototype",
+      "Test",
+      "Empathize",
+      "Ideate"
+    ],
+    "answer": [2],
+    "multiple": false
+  },
+  {
+    "q": "What does 'early adopter' refer to in a product lifecycle?",
+    "opts": [
+      "Customers who try new products early",
+      "Competitors watching market trends",
+      "The last group to use a product",
+      "Passive observers of technology"
+    ],
+    "answer": [0],
+    "multiple": false
+  },
+  {
+    "q": "Which activity best supports evidence-based refinement of a product concept during early development?",
+    "opts": [
+      "Launching a promotional campaign",
+      "Conducting structured user interviews",
+      "Securing patent protection",
+      "Expanding the product line"
+    ],
+    "answer": [1],
+    "multiple": false
+  },
+  {
+    "q": "Which element of the Business Model Canvas most directly influences customer acquisition strategy?",
+    "opts": [
+      "Key Partnerships",
+      "Cost Structure",
+      "Channels",
+      "Revenue Streams"
+    ],
+    "answer": [2],
+    "multiple": false
+  }
+];
+  // --- Core logic ---
+  const TOTAL_PICK = 10;
+  let bank = QUESTIONS.slice();
+  // If user has fewer than TOTAL_PICK, use everything
+  function pickRandomN(arr, n){
+    const copy = arr.slice();
+    const picked = [];
+    while(picked.length < n && copy.length){
+      const i = Math.floor(Math.random()*copy.length);
+      picked.push(copy.splice(i,1)[0]);
+    }
+    return picked;
+  }
+
+  let quiz = pickRandomN(bank, Math.min(TOTAL_PICK, bank.length));
+  let idx = 0;
+  let score = 0;
+  const userAnswers = [];
+
+  const qArea = document.getElementById('questionArea');
+  const submitBtn = document.getElementById('submitBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const restartBtn = document.getElementById('restartBtn');
+  const scoreEl = document.getElementById('score');
+  const finalArea = document.getElementById('finalArea');
+  const progressFill = document.getElementById('progressFill');
+
+  function updateProgress() {
+    const progress = ((idx + 1) / quiz.length) * 100;
+    progressFill.style.width = `${progress}%`;
+  }
+
+  function renderQuestion(){
+    const q = quiz[idx];
+    qArea.innerHTML = '';
+    finalArea.style.display='none';
+    const container = document.createElement('div');
+    
+    const meta = document.createElement('div');
+    meta.className='question-number';
+    meta.textContent = `Question ${idx+1} of ${quiz.length}`;
+    
+    const h = document.createElement('h2');
+    h.className = 'question-text';
+    h.textContent = q.q;
+    
+    const qbox = document.createElement('div');
+    qbox.className='question';
+    qbox.appendChild(meta);
+    qbox.appendChild(h);
+
+    const opts = document.createElement('div');
+    opts.className='opts';
+
+    q.opts.forEach((opt,i)=>{
+      const el = document.createElement('div');
+      el.className='opt';
+      el.setAttribute('data-i',i);
+
+      const label = document.createElement('div');
+      label.className = 'opt-label';
+      label.textContent = String.fromCharCode(65 + i);
+      
+      const text = document.createElement('div');
+      text.className = 'opt-text';
+      text.innerHTML = opt;
+
+      if(q.multiple){
+        const checkbox = document.createElement('div');
+        checkbox.className = 'checkbox';
+        checkbox.addEventListener('click', (e)=>{
+          if(el.classList.contains('disabled')) return;
+          checkbox.classList.toggle('checked');
+          el.classList.toggle('selected');
+        });
+        
+        el.appendChild(checkbox);
+        el.appendChild(text);
+      } else {
+        el.appendChild(label);
+        el.appendChild(text);
+        
+        el.addEventListener('click', ()=>{
+          if(el.classList.contains('disabled')) return;
+          // Clear previous selection
+          const siblings = opts.querySelectorAll('.opt');
+          siblings.forEach(s => {
+            s.classList.remove('selected');
+            const label = s.querySelector('.opt-label');
+            if (label) {
+              label.style.background = '#f1f5f9';
+              label.style.color = 'var(--text-light)';
+            }
+          });
+          
+          // Mark current selection
+          el.classList.add('selected');
+          label.style.background = 'var(--accent)';
+          label.style.color = 'white';
+          
+          // store selection
+          container.setAttribute('data-selected', i);
+        });
+      }
+
+      opts.appendChild(el);
+    });
+
+    qbox.appendChild(opts);
+    container.appendChild(qbox);
+    qArea.appendChild(container);
+
+    // Update progress bar
+    updateProgress();
+
+    // state buttons
+    submitBtn.disabled = false; 
+    nextBtn.disabled = true;
+  }
+
+  function handleSubmit(){
+    const q = quiz[idx];
+    const opts = qArea.querySelectorAll('.opt');
+    let selectedIndices = [];
+    
+    if(q.multiple){
+      opts.forEach((o, i)=>{
+        const checkbox = o.querySelector('.checkbox');
+        if(checkbox && checkbox.classList.contains('checked')) {
+          selectedIndices.push(i);
+        }
+      });
+    } else {
+      const sel = qArea.querySelector('.opt.selected');
+      if(sel){
+        selectedIndices = [Number(sel.getAttribute('data-i'))];
+      }
+    }
+
+    if(selectedIndices.length===0){
+      alert('Please select at least one option before submitting.');
+      return;
+    }
+
+    // disable further changes
+    opts.forEach(o=>o.classList.add('disabled'));
+    submitBtn.disabled = true; 
+    nextBtn.disabled = false;
+
+    // evaluate correctness
+    const correct = q.answer.slice().sort();
+    const given = selectedIndices.slice().sort();
+    const isCorrect = arraysEqual(correct,given);
+    if(isCorrect) score++;
+    scoreEl.textContent = score;
+
+    // visual feedback
+    opts.forEach((o,i)=>{
+      const label = o.querySelector('.opt-label');
+      if(q.answer.includes(i)){
+        o.classList.add('correct');
+        if (label) {
+          label.style.background = 'var(--green)';
+          label.style.color = 'white';
+        }
+      }
+      if(given.includes(i) && !q.answer.includes(i)){
+        o.classList.add('wrong');
+        if (label) {
+          label.style.background = 'var(--red)';
+          label.style.color = 'white';
+        }
+      }
+    });
+
+    userAnswers.push({q: q.q, opts: q.opts, correct: q.answer.slice(), given: given.slice(), multiple: q.multiple});
+
+    // if last question, change Next to show final
+    if(idx === quiz.length-1){
+      nextBtn.innerHTML = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+          <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+        Show Results
+      `;
+    } else {
+      nextBtn.innerHTML = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+        Next Question
+      `;
+    }
+  }
+
+  function handleNext(){
+    if(idx < quiz.length-1){
+      idx++;
+      renderQuestion();
+    } else {
+      showResult();
+    }
+  }
+
+  function showResult(){
+    qArea.innerHTML='';
+    submitBtn.disabled = true; 
+    nextBtn.disabled = true;
+    finalArea.style.display = 'block';
+    finalArea.innerHTML = '';
+    
+    const resultContainer = document.createElement('div');
+    resultContainer.className = 'result-container';
+    
+    const title = document.createElement('div');
+    title.className = 'result-title';
+    title.textContent = 'Quiz Complete!';
+    
+    const scoreDisplay = document.createElement('div');
+    scoreDisplay.className = 'result-score';
+    scoreDisplay.textContent = `${score} / ${quiz.length}`;
+    
+    const message = document.createElement('div');
+    message.style.textAlign = 'center';
+    message.style.marginBottom = '24px';
+    message.style.color = 'var(--text-light)';
+    
+    let performanceText = '';
+    let performanceColor = '';
+    
+    if (score >= 9) {
+      performanceText = 'Outstanding! You have excellent knowledge.';
+      performanceColor = 'var(--green)';
+    } else if (score >= 7) {
+      performanceText = 'Great job! You have a solid understanding.';
+      performanceColor = 'var(--accent)';
+    } else if (score >= 5) {
+      performanceText = 'Good effort! There is room for improvement.';
+      performanceColor = 'var(--accent-light)';
+    } else {
+      performanceText = 'Keep learning! Review the material and try again.';
+      performanceColor = 'var(--red)';
+    }
+    
+    message.innerHTML = `<strong style="color: ${performanceColor}">${performanceText}</strong>`;
+    
+    resultContainer.appendChild(title);
+    resultContainer.appendChild(scoreDisplay);
+    resultContainer.appendChild(message);
+    finalArea.appendChild(resultContainer);
+
+    const review = document.createElement('div');
+    review.className='review-section';
+    
+    const reviewTitle = document.createElement('h3');
+    reviewTitle.textContent = 'Review Your Answers';
+    reviewTitle.style.marginBottom = '16px';
+    reviewTitle.style.fontSize = '18px';
+    review.appendChild(reviewTitle);
+    
+    userAnswers.forEach((item, idx)=>{
+      const isCorrect = arraysEqual(item.correct, item.given);
+      
+      const box = document.createElement('div');
+      box.className = `question-review ${isCorrect ? 'correct' : 'incorrect'}`;
+      
+      const title = document.createElement('div');
+      title.className = 'review-question';
+      title.textContent = `Q${idx+1}. ${item.q}`;
+      box.appendChild(title);
+      
+      // Show correct answers
+      const correctAnswer = document.createElement('div');
+      correctAnswer.className = 'review-answer correct';
+      let correctText = 'Correct: ';
+      item.correct.forEach((c, i) => {
+        if (i > 0) correctText += ', ';
+        correctText += String.fromCharCode(65 + c);
+      });
+      correctAnswer.textContent = correctText;
+      box.appendChild(correctAnswer);
+      
+      // Show user's answers if incorrect
+      if (!isCorrect) {
+        const userAnswer = document.createElement('div');
+        userAnswer.className = 'review-answer incorrect';
+        let userText = 'Your answer: ';
+        item.given.forEach((g, i) => {
+          if (i > 0) userText += ', ';
+          userText += String.fromCharCode(65 + g);
+        });
+        userAnswer.textContent = userText;
+        box.appendChild(userAnswer);
+      }
+      
+      review.appendChild(box);
+    });
+    
+    finalArea.appendChild(review);
+
+    // allow restart
+    const restart = document.createElement('div');
+    restart.style.marginTop = '24px';
+    restart.style.textAlign = 'center';
+    
+    const rbtn = document.createElement('button');
+    rbtn.className = 'btn primary'; 
+    rbtn.innerHTML = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+        <path d="M3 3v5h5"></path>
+      </svg>
+      Start New Quiz
+    `;
+    rbtn.addEventListener('click', ()=>{ location.reload(); });
+    restart.appendChild(rbtn);
+    finalArea.appendChild(restart);
+  }
+
+  function arraysEqual(a,b){ 
+    if(a.length!==b.length) return false; 
+    for(let i=0;i<a.length;i++) if(a[i]!==b[i]) return false; 
+    return true; 
+  }
+
+  submitBtn.addEventListener('click', handleSubmit);
+  nextBtn.addEventListener('click', handleNext);
+  restartBtn.addEventListener('click', ()=>{ location.reload(); });
+
+  // initial render
+  renderQuestion();
+  </script>
+</body>
+</html>
